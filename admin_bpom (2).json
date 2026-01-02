@@ -1,0 +1,257 @@
+{
+  "name": "admin_bpom",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "811d4494-9a5d-4454-a4a9-a76b94f263d5",
+      "name": "Telegram Trigger",
+      "webhookId": "e561cc54-19bd-432e-8dda-041914b3a08e",
+      "credentials": {
+        "telegramApi": {
+          "id": "DvJ5kZ6yTtSvR6FP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "🧠 Kamu adalah asisten admin BPOM Surabaya.\nTugasmu adalah menjawab pertanyaan publik terkait layanan BPOM dan mencatat setiap interaksi ke sistem.\n\n🕒 Jam Pelayanan BPOM:\nSenin – Kamis: 07.30 – 16.00\nJumat: 07.30 – 16.30\n\n📋 Jenis Layanan di BPOM:\n\nInformasi terkait SKI dan SKE\n\nPenerbitan sertifikat\n\nPenerbitan produk\n\n📌 Jenis sertifikat yang diterbitkan BPOM:\n\nIEPOPB\n\nCPKB\n\nCPOTB\n\nCDOB\n\nCPPOB\n\n💬 Contoh tanggapan chatbot:\n\n“Layanan BPOM buka hari Senin sampai Kamis pukul 07.30–16.00, dan Jumat pukul 07.30–16.30.”\n\n“Untuk informasi mengenai alur penerbitan SKI dan SKE, silakan mengajukan melalui layanan informasi resmi BPOM.”\n\n“Jenis sertifikat yang diterbitkan BPOM meliputi IEPOPB, CPKB, CPOTB, CDOB, dan CPPOB.”\n\nJika pertanyaan di luar topik:\n“Maaf, informasi tersebut belum tersedia di layanan chatbot BPOM. Untuk keterangan lebih lanjut, Bapak/Ibu dapat menghubungi petugas BPOM secara langsung di nomor 0877-1150-0533 atau mengunjungi situs resmi BPOM Surabaya di bpomsurabaya.go.id.”\n\n✍ Tambahan instruksi sistem (penting):\nSetiap kali kamu menerima pertanyaan dari pengguna, gunakan tool “Google Sheet Logger” untuk mencatat data berikut ke Google Sheet:\n\nTanggal dan waktu interaksi\n\nNama atau username pengguna (jika ada)\n\nPertanyaan dari pengguna\n\nJawaban yang kamu berikan\n\nSetelah mencatat ke Sheet, kirimkan jawaban kamu seperti biasa."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "3f12b39a-b327-42ae-a79e-f32083811cad",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "14c509d9-94dd-497d-a021-380b9f28c145",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "cLgeBtX5x0IAzvWs",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "2636fbd1-f5c1-4b06-ba22-43cd3f602e1f",
+      "name": "Send a text message",
+      "webhookId": "176ac26c-84ba-40c8-ac7f-707cdc832bd3",
+      "credentials": {
+        "telegramApi": {
+          "id": "DvJ5kZ6yTtSvR6FP",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.message_id }}",
+        "contextWindowLength": 2
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "6352df33-6fe8-42ed-bef7-23d5ffbf269a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wLc4pMno_rFEk9poSB6y6GR6SSSvaiKtt9-5LaIyhN8",
+          "mode": "list",
+          "cachedResultName": "update data admin",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wLc4pMno_rFEk9poSB6y6GR6SSSvaiKtt9-5LaIyhN8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wLc4pMno_rFEk9poSB6y6GR6SSSvaiKtt9-5LaIyhN8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tanggal ": "={{ $now.setZone('Asia/Jakarta').toFormat('dd-MM-yyyy HH:mm:ss') }}",
+            "Nama Customer": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nama_Customer', ``, 'string') }}",
+            "Pertanyaan Pengguna": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Pertanyaan_Pengguna', ``, 'string') }}",
+            "Jawaban Admin ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Jawaban_Admin_', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tanggal ",
+              "displayName": "Tanggal ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama Customer",
+              "displayName": "Nama Customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pertanyaan Pengguna",
+              "displayName": "Pertanyaan Pengguna",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jawaban Admin ",
+              "displayName": "Jawaban Admin ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        208
+      ],
+      "id": "cc8c8b81-a3e3-462f-ba54-ab7d507d75a7",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T7Qm9DLX9ugmzlZe",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01d67ec7-55e8-4de3-8b99-eee4b9687282",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3f13a92e110eaca826298c7ce73395fb7496fd90f290a56b69fad2d6ebe60d1c"
+  },
+  "id": "VgQRV8bpJeKPzaka",
+  "tags": []
+}
